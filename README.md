@@ -17,10 +17,14 @@ flutter build web --release --base-href /medical/
 
 ## API Base URL
 
-Configured in `lib/services/api.dart`:
+- Web: relative to the hosted path (default `/medical/api`).
+- Mobile/desktop: must be an absolute URL (default `http://10.0.2.2/medical/api` for Android emulator).
 
-```dart
-const String apiBaseUrl = '/medical/api';
+Override at build/run time with:
+
+```bash
+flutter run --dart-define=API_BASE_URL=https://your.domain/medical/api
+flutter build apk --debug --dart-define=API_BASE_URL=https://your.domain/medical/api
 ```
 
 ## User Roles

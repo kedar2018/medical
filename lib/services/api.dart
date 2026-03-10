@@ -1,6 +1,17 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
-const String apiBaseUrl = '/medical/api';
+const String _webBaseUrl = '/medical/api';
+const String _nonWebDefaultBaseUrl = 'http://10.0.2.2/medical/api';
+
+/// API base URL.
+/// - Web: relative path works when app is hosted under `/medical/` alongside the API.
+/// - Mobile/desktop: must be an absolute URL; default uses Android emulator loopback.
+/// Override with `--dart-define=API_BASE_URL=https://your-domain.com/medical/api`.
+const String apiBaseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: kIsWeb ? _webBaseUrl : _nonWebDefaultBaseUrl,
+);
 
 class ApiClient {
   ApiClient(this._dio);

@@ -88,104 +88,80 @@ class AppScaffold extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final theme = Theme.of(context);
-        final isWide = constraints.maxWidth >= 900;
-        final extendRail = constraints.maxWidth >= 1150;
-        final rail = NavigationRail(
-          selectedIndex: selectedIndex,
-          extended: extendRail,
-          labelType: extendRail
-              ? NavigationRailLabelType.none
-              : NavigationRailLabelType.all,
-          leading: Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Column(
-              children: [
-                Container(
-                  height: 44,
-                  width: 44,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(
-                    Icons.local_pharmacy_outlined,
-                    color: theme.colorScheme.onPrimaryContainer,
-                  ),
-                ),
-                if (!extendRail) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    'Med',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          onDestinationSelected: (index) {
-            context.go(available[index].route);
-          },
-          destinations: [
-            for (final item in available)
-              NavigationRailDestination(
-                icon: Icon(item.icon),
-                label: Text(item.label),
-              )
-          ],
-        );
+        final width = constraints.maxWidth;
+        final isDesktop = width >= 1024;
+        final isTablet = width >= 600 && width < 1024;
+        final isMobile = width < 600;
+        final extendRail = width >= 1280;
 
-        final drawer = Drawer(
-          child: ListView(
-            children: [
-              DrawerHeader(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      session?.name ?? 'User',
-                      style: Theme.of(context).textTheme.titleLarge,
+        Widget navigationRail() {
+          return NavigationRail(
+            selectedIndex: selectedIndex,
+            extended: extendRail,
+            labelType:
+                extendRail ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+            leading: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Column(
+                children: [
+                  Container(
+                    height: 44,
+                    width: 44,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    const SizedBox(height: 4),
-                    Text(session?.shopName ?? role.toUpperCase()),
+                    child: Icon(
+                      Icons.local_pharmacy_outlined,
+                      color: theme.colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                  if (!extendRail) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Med',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
-                ),
+                ],
               ),
-              for (var i = 0; i < available.length; i++)
-                ListTile(
-                  leading: Icon(available[i].icon),
-                  title: Text(available[i].label),
-                  selected: i == selectedIndex,
-                  onTap: () {
-                    Navigator.pop(context);
-                    context.go(available[i].route);
-                  },
-                ),
-              const Divider(),
-              ListTile(
-                leading: const Icon(Icons.logout),
-                title: const Text('Logout'),
-                onTap: () async {
-                  await ref.read(sessionProvider.notifier).logout();
-                  if (context.mounted) {
-                    context.go('/login');
-                  }
-                },
-              ),
+            ),
+            onDestinationSelected: (index) {
+              context.go(available[index].route);
+            },
+            destinations: [
+              for (final item in available)
+                NavigationRailDestination(
+                  icon: Icon(item.icon),
+                  label: Text(item.label),
+                )
             ],
-          ),
-        );
+          );
+        }
+
+        NavigationBar? bottomNav() {
+          if (!isMobile) return null;
+          return NavigationBar(
+            selectedIndex: selectedIndex,
+            onDestinationSelected: (index) => context.go(available[index].route),
+            destinations: [
+              for (final item in available)
+                NavigationDestination(
+                  icon: Icon(item.icon),
+                  label: item.label,
+                ),
+            ],
+          );
+        }
 
         final content = Scaffold(
           appBar: AppBar(
             title: Text(title),
             actions: [
-              if (isWide)
+              if (!isMobile)
                 Padding(
                   padding: const EdgeInsets.only(right: 16),
                   child: TextButton.icon(
@@ -199,9 +175,19 @@ class AppScaffold extends ConsumerWidget {
                     label: const Text('Logout'),
                   ),
                 ),
+              if (isMobile)
+                IconButton(
+                  tooltip: 'Logout',
+                  onPressed: () async {
+                    await ref.read(sessionProvider.notifier).logout();
+                    if (context.mounted) {
+                      context.go('/login');
+                    }
+                  },
+                  icon: const Icon(Icons.logout),
+                ),
             ],
           ),
-          drawer: isWide ? null : drawer,
           body: SafeArea(
             child: Container(
               decoration: BoxDecoration(
@@ -217,21 +203,24 @@ class AppScaffold extends ConsumerWidget {
               child: Align(
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1200),
+                  constraints: BoxConstraints(
+                    maxWidth: isDesktop ? 1280 : 1000,
+                  ),
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.all(isMobile ? 12 : 16),
                     child: child,
                   ),
                 ),
               ),
             ),
           ),
+          bottomNavigationBar: bottomNav(),
         );
 
-        if (isWide) {
+        if (isTablet || isDesktop) {
           return Row(
             children: [
-              rail,
+              navigationRail(),
               const VerticalDivider(width: 1),
               Expanded(child: content),
             ],

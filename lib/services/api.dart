@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 
 const String _webBaseUrl = '/medical/api';
@@ -13,20 +16,42 @@ const String apiBaseUrl = String.fromEnvironment(
   defaultValue: kIsWeb ? _webBaseUrl : _nonWebDefaultBaseUrl,
 );
 
+/// Allow self-signed/invalid TLS certificates (dev only).
+/// Enable with `--dart-define=ALLOW_SELF_SIGNED=true`.
+const bool allowSelfSigned = bool.fromEnvironment('ALLOW_SELF_SIGNED');
+
 class ApiClient {
   ApiClient(this._dio);
 
   final Dio _dio;
 
   static ApiClient create() {
+    debugPrint('API base URL: $apiBaseUrl');
     final dio = Dio(
       BaseOptions(
         baseUrl: apiBaseUrl,
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 20),
+        sendTimeout: const Duration(seconds: 20),
         headers: const {
           'Accept': 'application/json',
         },
       ),
     );
+
+    if (!kIsWeb && allowSelfSigned) {
+      final baseUri = Uri.tryParse(apiBaseUrl);
+      final adapter = IOHttpClientAdapter();
+      adapter.onHttpClientCreate = (client) {
+        client.badCertificateCallback = (cert, host, port) {
+          if (baseUri == null) return false;
+          return host == baseUri.host;
+        };
+        return client;
+      };
+      dio.httpClientAdapter = adapter;
+      debugPrint('Self-signed certificates are allowed for host: ${baseUri?.host}');
+    }
     return ApiClient(dio);
   }
 

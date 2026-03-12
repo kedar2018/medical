@@ -1,6 +1,6 @@
 # medical_web_flutter
 
-Flutter Web app for a B2B medical ordering system (wholesaler / retailer / delivery). Uses PostgREST behind `/medical_openai`.
+Flutter Web app for a B2B medical ordering system (wholesaler / retailer / delivery). Uses PostgREST behind `/medical/api`; AI search lives at `/medical_openai`.
 
 ## Setup
 
@@ -17,13 +17,19 @@ flutter build web --release --base-href /medical/
 
 ## API Base URL
 
-- Web & mobile/desktop: default `http://134.199.178.17/medical_openai`.
+- Primary (products/orders): web uses relative `/medical/api`; mobile/desktop default `http://134.199.178.17/medical/api`.
+- AI search: web uses relative `/medical_openai`; mobile/desktop default `http://134.199.178.17/medical_openai`.
 
 Override at build/run time with:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=http://134.199.178.17/medical_openai
-flutter build apk --debug --dart-define=API_BASE_URL=http://134.199.178.17/medical_openai
+# Primary API
+flutter run --dart-define=API_BASE_URL=http://134.199.178.17/medical/api
+flutter build apk --debug --dart-define=API_BASE_URL=http://134.199.178.17/medical/api
+
+# AI Search API (optional)
+flutter run --dart-define=OPENAI_API_BASE_URL=http://134.199.178.17/medical_openai
+flutter build apk --debug --dart-define=OPENAI_API_BASE_URL=http://134.199.178.17/medical_openai
 ```
 
 ## User Roles
@@ -74,7 +80,7 @@ Default demo login:
 ## CORS (Nginx snippet)
 
 ```nginx
-location /medical_openai/ {
+location /medical/api/ {
   add_header Access-Control-Allow-Origin *;
   add_header Access-Control-Allow-Headers "authorization,content-type,prefer,range,accept,origin";
   add_header Access-Control-Allow-Methods "GET,POST,PATCH,DELETE,OPTIONS";

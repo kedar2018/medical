@@ -4,15 +4,27 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 
-const String _webBaseUrl = 'http://134.199.178.17/medical_openai';
-const String _nonWebDefaultBaseUrl = 'http://134.199.178.17/medical_openai';
+// Primary API (PostgREST) — products, orders, etc.
+const String _webBaseUrl = '/medical/api';
+const String _nonWebDefaultBaseUrl = 'http://134.199.178.17/medical/api';
+
+// AI search API.
+const String _webOpenAiBaseUrl = '/medical_openai';
+const String _nonWebOpenAiDefaultBaseUrl = 'http://134.199.178.17/medical_openai';
 
 /// API base URL.
-/// - Web & mobile/desktop: default points to http://134.199.178.17/medical_openai.
-/// Override with `--dart-define=API_BASE_URL=https://your-domain.com/medical_openai`.
+/// - Web: relative path so it works over HTTP or HTTPS without mixed-content errors.
+/// - Mobile/desktop: default points to http://134.199.178.17/medical/api.
+/// Override with `--dart-define=API_BASE_URL=https://your-domain.com/medical/api`.
 const String apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
   defaultValue: kIsWeb ? _webBaseUrl : _nonWebDefaultBaseUrl,
+);
+
+/// AI Search base URL (OpenAI bridge).
+const String openAiBaseUrl = String.fromEnvironment(
+  'OPENAI_API_BASE_URL',
+  defaultValue: kIsWeb ? _webOpenAiBaseUrl : _nonWebOpenAiDefaultBaseUrl,
 );
 
 /// Allow self-signed/invalid TLS certificates (dev only).
@@ -25,21 +37,28 @@ class ApiClient {
   final Dio _dio;
 
   static ApiClient create() {
-    debugPrint('API base URL: $apiBaseUrl');
-    final dio = Dio(
-      BaseOptions(
-        baseUrl: apiBaseUrl,
-        connectTimeout: const Duration(seconds: 15),
-        receiveTimeout: const Duration(seconds: 20),
-        sendTimeout: const Duration(seconds: 20),
-        headers: const {
-          'Accept': 'application/json',
-        },
-      ),
-    );
+    return ApiClient(_buildDio(apiBaseUrl));
+  }
+
+  /// Separate client for AI search so it can hit /medical_openai independently.
+  static ApiClient createOpenAi() {
+    return ApiClient(_buildDio(openAiBaseUrl));
+  }
+
+  static Dio _buildDio(String baseUrl) {
+    debugPrint('API base URL: $baseUrl');
+    final dio = Dio(BaseOptions(
+      baseUrl: baseUrl,
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 20),
+      sendTimeout: const Duration(seconds: 20),
+      headers: const {
+        'Accept': 'application/json',
+      },
+    ));
 
     if (!kIsWeb && allowSelfSigned) {
-      final baseUri = Uri.tryParse(apiBaseUrl);
+      final baseUri = Uri.tryParse(baseUrl);
       final adapter = IOHttpClientAdapter();
       adapter.onHttpClientCreate = (client) {
         client.badCertificateCallback = (cert, host, port) {
@@ -51,7 +70,7 @@ class ApiClient {
       dio.httpClientAdapter = adapter;
       debugPrint('Self-signed certificates are allowed for host: ${baseUri?.host}');
     }
-    return ApiClient(dio);
+    return dio;
   }
 
   Future<List<dynamic>> getList(String path,

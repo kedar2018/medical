@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../providers/api_provider.dart';
+import '../services/api.dart';
 
 class AISearchSheet extends ConsumerStatefulWidget {
   const AISearchSheet({super.key});
@@ -33,8 +33,8 @@ class _AISearchSheetState extends ConsumerState<AISearchSheet> {
     });
 
     try {
-      final api = ref.read(apiProvider);
-      final result = await api.postJson('/search', {'query': query});
+      final result =
+          await ApiClient.createOpenAi().postJson('/search', {'query': query});
       setState(() {
         _answer = (result['answer'] as String?)?.trim();
       });

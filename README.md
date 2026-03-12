@@ -1,6 +1,6 @@
 # medical_web_flutter
 
-Flutter Web app for a B2B medical ordering system (wholesaler / retailer / delivery). Uses PostgREST behind `/medical/api`.
+Flutter Web app for a B2B medical ordering system (wholesaler / retailer / delivery). Uses PostgREST behind `/medical_openai`.
 
 ## Setup
 
@@ -17,14 +17,13 @@ flutter build web --release --base-href /medical/
 
 ## API Base URL
 
-- Web: relative to the hosted path (default `/medical/api`).
-- Mobile/desktop: must be an absolute URL (default `http://10.0.2.2/medical/api` for Android emulator).
+- Web & mobile/desktop: default `http://134.199.178.17/medical_openai`.
 
 Override at build/run time with:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=https://your.domain/medical/api
-flutter build apk --debug --dart-define=API_BASE_URL=https://your.domain/medical/api
+flutter run --dart-define=API_BASE_URL=http://134.199.178.17/medical_openai
+flutter build apk --debug --dart-define=API_BASE_URL=http://134.199.178.17/medical_openai
 ```
 
 ## User Roles
@@ -75,7 +74,7 @@ Default demo login:
 ## CORS (Nginx snippet)
 
 ```nginx
-location /medical/api/ {
+location /medical_openai/ {
   add_header Access-Control-Allow-Origin *;
   add_header Access-Control-Allow-Headers "authorization,content-type,prefer,range,accept,origin";
   add_header Access-Control-Allow-Methods "GET,POST,PATCH,DELETE,OPTIONS";

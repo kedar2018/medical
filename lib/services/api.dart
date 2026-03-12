@@ -4,13 +4,12 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 
-const String _webBaseUrl = '/medical/api';
-const String _nonWebDefaultBaseUrl = 'http://10.0.2.2/medical/api';
+const String _webBaseUrl = 'http://134.199.178.17/medical_openai';
+const String _nonWebDefaultBaseUrl = 'http://134.199.178.17/medical_openai';
 
 /// API base URL.
-/// - Web: relative path works when app is hosted under `/medical/` alongside the API.
-/// - Mobile/desktop: must be an absolute URL; default uses Android emulator loopback.
-/// Override with `--dart-define=API_BASE_URL=https://your-domain.com/medical/api`.
+/// - Web & mobile/desktop: default points to http://134.199.178.17/medical_openai.
+/// Override with `--dart-define=API_BASE_URL=https://your-domain.com/medical_openai`.
 const String apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
   defaultValue: kIsWeb ? _webBaseUrl : _nonWebDefaultBaseUrl,

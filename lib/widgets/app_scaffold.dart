@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers/session_provider.dart';
+import 'ai_search_sheet.dart';
 
 class NavItem {
   final String label;
@@ -98,8 +99,9 @@ class AppScaffold extends ConsumerWidget {
           return NavigationRail(
             selectedIndex: selectedIndex,
             extended: extendRail,
-            labelType:
-                extendRail ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+            labelType: extendRail
+                ? NavigationRailLabelType.none
+                : NavigationRailLabelType.all,
             leading: Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Column(
@@ -146,7 +148,8 @@ class AppScaffold extends ConsumerWidget {
           if (!isMobile) return null;
           return NavigationBar(
             selectedIndex: selectedIndex,
-            onDestinationSelected: (index) => context.go(available[index].route),
+            onDestinationSelected: (index) =>
+                context.go(available[index].route),
             destinations: [
               for (final item in available)
                 NavigationDestination(
@@ -161,6 +164,18 @@ class AppScaffold extends ConsumerWidget {
           appBar: AppBar(
             title: Text(title),
             actions: [
+              IconButton(
+                tooltip: 'AI Search',
+                onPressed: () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    builder: (_) => const AISearchSheet(),
+                  );
+                },
+                icon: const Icon(Icons.search_rounded),
+              ),
               if (!isMobile)
                 Padding(
                   padding: const EdgeInsets.only(right: 16),
